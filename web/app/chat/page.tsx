@@ -113,7 +113,7 @@ export default function ChatPage() {
                   return null;
                 }
 
-                if (part.type.startsWith("tool-")) {
+                if ((part.type.startsWith("tool-") || part.type === "dynamic-tool")) {
                   const toolPart = part as typeof part & {
                     state?: string;
                     input?: unknown;
@@ -284,4 +284,5 @@ export default function ChatPage() {
     </main>
   );
 }
+
 
