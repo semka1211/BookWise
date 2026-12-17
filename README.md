@@ -116,7 +116,7 @@ bookwise/
 
 ```powershell
 cd mcp-server
-..\ .venv\Scripts\Activate.ps1
+..\.venv\Scripts\Activate.ps1
 pip install -r requirements.txt
 ```
 
@@ -199,3 +199,4 @@ AI-помощник работает на локальной модели Ollama
 ## 11. Назначение
 
 BookWise разработан как учебный проект для практической работы с веб-разработкой, базами данных, MCP и интеграцией локальных языковых моделей.
+
