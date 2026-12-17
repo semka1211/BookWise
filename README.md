@@ -116,7 +116,7 @@ bookwise/
 
 ```powershell
 cd mcp-server
-..\.venv\Scripts\Activate.ps1
+..\.venv\Scripts\python.exe -m pip install -r .\mcp-server\requirements.txt
 pip install -r requirements.txt
 ```
 
@@ -134,7 +134,7 @@ python server.py
 
 ```powershell
 cd C:\Users\semka\bookwise\web
-npm install
+npm.cmd install
 ```
 
 ### Настройка окружения
@@ -204,4 +204,5 @@ BookWise разработан как учебный проект для прак
 ## GitHub
 
 Исходный код проекта: https://github.com/semka1211/BookWise
+
 
