@@ -115,6 +115,9 @@ export default function ChatPage() {
 
                 if ((part.type.startsWith("tool-") || part.type === "dynamic-tool")) {
                   const toolPart = part as typeof part & {
+                toolName?: string;
+                args?: unknown;
+                result?: unknown;
                     state?: string;
                     input?: unknown;
                     output?: unknown;
@@ -147,7 +150,7 @@ export default function ChatPage() {
                         <details>
                           <summary>Аргументы инструмента</summary>
                           <pre style={{ whiteSpace: "pre-wrap" }}>
-                            {JSON.stringify(toolPart.input, null, 2)}
+                            {JSON.stringify(toolPart.input ?? toolPart.args ?? null, null, 2)}
                           </pre>
                         </details>
                       )}
@@ -156,7 +159,7 @@ export default function ChatPage() {
                         <details>
                           <summary>Результат выполнения</summary>
                           <pre style={{ whiteSpace: "pre-wrap" }}>
-                            {JSON.stringify(toolPart.output, null, 2)}
+                            {JSON.stringify(toolPart.output ?? toolPart.result ?? null, null, 2)}
                           </pre>
                         </details>
                       )}
@@ -284,5 +287,6 @@ export default function ChatPage() {
     </main>
   );
 }
+
 
 

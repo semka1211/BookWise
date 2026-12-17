@@ -158,7 +158,12 @@ export async function POST(request: NextRequest) {
 
     const mcpTools = await mcpClient.tools();
 
-    const tools = mcpTools;
+    const tools = Object.fromEntries(
+  Object.entries(mcpTools).map(([name, tool]) => [
+    name,
+    name === "delete_book" ? { ...tool, needsApproval: true } : tool,
+  ]),
+);
 
     const modelMessages = await convertToModelMessages(messages);
 
@@ -173,11 +178,7 @@ export async function POST(request: NextRequest) {
       system: SYSTEM_PROMPT,
       messages: modelMessages,
       tools,
-      toolApproval: {
-        delete_book: "user-approval",
-      },
-      experimental_toolApprovalSecret: process.env.BOOKWISE_CONFIRMATION_SECRET,
-      stopWhen: stepCountIs(5),
+stopWhen: stepCountIs(5),
       onFinish: async () => {
         await closeMcpClient();
       },
@@ -219,4 +220,5 @@ export async function POST(request: NextRequest) {
     );
   }
 }
+
 
