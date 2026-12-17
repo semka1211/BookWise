@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { useChat } from "@ai-sdk/react";
-import type { UIMessage } from "ai";
+import { lastAssistantMessageIsCompleteWithApprovalResponses, type UIMessage } from "ai";
 
 const SUGGESTIONS = [
   "Найди книгу «1984»",
@@ -28,7 +28,7 @@ export default function ChatPage() {
     error,
     stop,
     addToolApprovalResponse,
-  } = useChat();
+  } = useChat({ sendAutomaticallyWhen: lastAssistantMessageIsCompleteWithApprovalResponses });
 
   const loading = status === "submitted" || status === "streaming";
 
@@ -284,3 +284,4 @@ export default function ChatPage() {
     </main>
   );
 }
+
