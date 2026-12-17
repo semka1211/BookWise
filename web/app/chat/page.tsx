@@ -14,45 +14,11 @@ const SUGGESTIONS = [
   "Покажи статистику библиотеки",
 ];
 
-const TOOL_LABELS: Record<string, string> = {
-  search_external_books: "Поиск книг во внешнем каталоге",
-  list_books: "Получение каталога библиотеки",
-  get_book: "Получение информации о книге",
-  add_book: "Добавление книги",
-  update_book: "Обновление информации о книге",
-  delete_book: "Удаление книги",
-  get_catalog_stats: "Получение статистики библиотеки",
-};
-
 function getMessageText(message: UIMessage): string {
   return message.parts
     .filter((part) => part.type === "text")
     .map((part) => part.text)
     .join("");
-}
-
-function getToolLabel(name: string): string {
-  return TOOL_LABELS[name] ?? "Работа с библиотекой";
-}
-
-function getToolStatus(state?: string): string {
-  switch (state) {
-    case "input-streaming":
-    case "input-available":
-      return "Подготавливаю действие...";
-    case "approval-requested":
-      return "Ожидает вашего решения";
-    case "approval-responded":
-      return "Получено ваше решение";
-    case "output-available":
-      return "Операция выполнена";
-    case "output-denied":
-      return "Операция отменена";
-    case "output-error":
-      return "Не удалось выполнить операцию";
-    default:
-      return "Обрабатываю запрос...";
-  }
 }
 
 export default function ChatPage() {
@@ -77,9 +43,7 @@ export default function ChatPage() {
 
     const text = input.trim();
 
-    if (!text || loading) {
-      return;
-    }
+    if (!text || loading) return;
 
     setInput("");
     await sendMessage({ text });
@@ -88,7 +52,6 @@ export default function ChatPage() {
   function handleSuggestion(text: string) {
     if (loading) return;
 
-    setInput("");
     void sendMessage({ text });
   }
 
@@ -141,13 +104,6 @@ export default function ChatPage() {
 
               {message.parts.map((part, index) => {
                 if (
-                  part.type === "text" ||
-                  part.type === "reasoning"
-                ) {
-                  return null;
-                }
-
-                if (
                   !part.type.startsWith("tool-") &&
                   part.type !== "dynamic-tool"
                 ) {
@@ -155,103 +111,65 @@ export default function ChatPage() {
                 }
 
                 const toolPart = part as typeof part & {
-                  toolName?: string;
                   state?: string;
-                  errorText?: string;
                   approval?: { id: string };
                 };
 
-                const toolName =
-                  toolPart.toolName ??
-                  (part.type.startsWith("tool-")
-                    ? part.type.slice(5)
-                    : "");
-
-                const state = toolPart.state;
-                const isApproval = state === "approval-requested";
-                const isDenied = state === "output-denied";
-                const isError = state === "output-error";
+                if (
+                  toolPart.state !== "approval-requested" ||
+                  !toolPart.approval
+                ) {
+                  return null;
+                }
 
                 return (
                   <div
-                    key={`${message.id}-tool-${index}`}
+                    key={`${message.id}-approval-${index}`}
                     style={{
                       marginTop: "12px",
-                      padding: "12px 14px",
+                      padding: "14px",
                       border: "1px solid var(--border, #dedee8)",
                       borderRadius: "12px",
-                      background: "rgba(99, 91, 219, 0.05)",
                     }}
                   >
+                    <strong>Подтверждение действия</strong>
+
+                    <p style={{ margin: "8px 0" }}>
+                      ИИ-помощник запрашивает разрешение на изменение
+                      каталога библиотеки. Продолжить?
+                    </p>
+
                     <div
                       style={{
                         display: "flex",
-                        alignItems: "center",
-                        gap: "9px",
+                        flexWrap: "wrap",
+                        gap: "10px",
                       }}
                     >
-                      <span aria-hidden="true">
-                        {isDenied ? "↩️" : isError ? "⚠️" : "📚"}
-                      </span>
-                      <strong>{getToolLabel(toolName)}</strong>
+                      <button
+                        type="button"
+                        onClick={() =>
+                          void addToolApprovalResponse({
+                            id: toolPart.approval!.id,
+                            approved: true,
+                          })
+                        }
+                      >
+                        Подтвердить
+                      </button>
+
+                      <button
+                        type="button"
+                        onClick={() =>
+                          void addToolApprovalResponse({
+                            id: toolPart.approval!.id,
+                            approved: false,
+                          })
+                        }
+                      >
+                        Отклонить
+                      </button>
                     </div>
-
-                    <p style={{ margin: "8px 0 0", fontSize: "14px" }}>
-                      {getToolStatus(state)}
-                    </p>
-
-                    {isError && toolPart.errorText && (
-                      <p style={{ color: "#c0392b", fontSize: "14px" }}>
-                        {toolPart.errorText}
-                      </p>
-                    )}
-
-                    {isDenied && (
-                      <p style={{ fontSize: "14px" }}>
-                        Действие отменено. Данные библиотеки не изменены.
-                      </p>
-                    )}
-
-                    {isApproval && toolPart.approval && (
-                      <div style={{ marginTop: "12px" }}>
-                        <p>
-                          Это действие может изменить каталог библиотеки.
-                          Для продолжения необходимо ваше согласие.
-                        </p>
-
-                        <div
-                          style={{
-                            display: "flex",
-                            flexWrap: "wrap",
-                            gap: "10px",
-                          }}
-                        >
-                          <button
-                            type="button"
-                            onClick={() =>
-                              void addToolApprovalResponse({
-                                id: toolPart.approval!.id,
-                                approved: true,
-                              })
-                            }
-                          >
-                            Подтвердить
-                          </button>
-
-                          <button
-                            type="button"
-                            onClick={() =>
-                              void addToolApprovalResponse({
-                                id: toolPart.approval!.id,
-                                approved: false,
-                              })
-                            }
-                          >
-                            Отклонить
-                          </button>
-                        </div>
-                      </div>
-                    )}
                   </div>
                 );
               })}
